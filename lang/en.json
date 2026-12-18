@@ -1,6 +1,7 @@
 {
   "ALTERNATE_CRITS_5E": {
     "AlternateCritical": "Alternate Critical",
+    "EnableAlternateCritical": "Enable alternate critical",
     "FormulaPlaceholder": "e.g. 2d8",
     "InvalidFormula": "The alternate critical formula for {item} is invalid and was not saved."
   }

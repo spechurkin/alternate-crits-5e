@@ -1,6 +1,7 @@
 {
   "ALTERNATE_CRITS_5E": {
     "AlternateCritical": "Альтернативный крит",
+    "EnableAlternateCritical": "Использовать альтернативный крит",
     "FormulaPlaceholder": "например, 2d8",
     "InvalidFormula": "Формула альтернативного крита для «{item}» некорректна и не была сохранена."
   }

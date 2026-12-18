@@ -101,6 +101,30 @@ function patchAttackDamageConfiguration() {
   };
 }
 
+/** Apply the replacement after dnd5e 6 has finished building each roll. */
+export function configureAlternateCritical6(process, roll) {
+  const activity = process?.subject;
+  if ( activity?.type !== "attack" || activity.item?.type !== "weapon" || !roll?.base
+    || roll.options?.isCritical !== true || !Array.isArray(roll.parts) ) return;
+
+  const alternate = activity.item.getFlag(MODULE_ID, FLAG_KEY);
+  const formula = String(alternate?.formula ?? "").trim();
+  if ( !alternate?.enabled || !formula ) return;
+
+  const references = new Set(formula.match(/@[a-z0-9_.-]+/gi) ?? []);
+  const additional = roll.parts.slice(1).filter(part => {
+    const value = String(part).trim();
+    return value && (!value.startsWith("@") || !references.has(value));
+  });
+  roll.parts = [formula, ...additional];
+  roll.options.critical = {
+    ...roll.options.critical,
+    multiplier: 1,
+    multiplyNumeric: false,
+    powerfulCritical: false
+  };
+}
+
 /** @param {object} app @param {HTMLElement|JQuery} html */
 function renderWeaponField(app, html) {
   const item = app.item ?? app.document;
@@ -126,13 +150,12 @@ function renderWeaponField(app, html) {
   const fields = document.createElement("div");
   fields.classList.add("form-fields");
 
-  const enabled = document.createElement("input");
-  enabled.type = "checkbox";
+  const enabled = document.createElement("dnd5e-checkbox");
   enabled.id = `${idPrefix}-enabled`;
   enabled.checked = alternate.enabled === true;
   enabled.disabled = !editable;
-  enabled.setAttribute("aria-label", label.textContent);
-  enabled.dataset.tooltip = "ALTERNATE_CRITS_5E.AlternateCritical";
+  enabled.setAttribute("aria-label", game.i18n.localize("ALTERNATE_CRITS_5E.EnableAlternateCritical"));
+  enabled.dataset.tooltip = "ALTERNATE_CRITS_5E.EnableAlternateCritical";
 
   const formula = document.createElement("input");
   formula.type = "text";
@@ -191,8 +214,12 @@ function isFormulaValid(item, formula) {
 
 if ( globalThis.Hooks ) {
   Hooks.once("init", () => {
-    patchDamageRollConfiguration();
-    patchAttackDamageConfiguration();
+    const major = Number.parseInt(game.system.version, 10);
+    if ( major >= 6 ) Hooks.on("dnd5e.postBuildDamageRollConfig", configureAlternateCritical6);
+    else {
+      patchDamageRollConfiguration();
+      patchAttackDamageConfiguration();
+    }
   });
   Hooks.on("renderItemSheet5e", renderWeaponField);
   Hooks.on("renderApplicationV2", renderWeaponField);

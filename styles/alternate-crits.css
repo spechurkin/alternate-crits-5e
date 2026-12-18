@@ -1,10 +1,14 @@
 .dnd5e2.item .alternate-crits-5e-field .form-fields {
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-.dnd5e2.item .alternate-crits-5e-field input[type="checkbox"] {
-  flex: 0 0 20px;
-  margin: 0 2px 0 0;
+.dnd5e2.item .alternate-crits-5e-field .form-fields > dnd5e-checkbox {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .dnd5e2.item .alternate-crits-5e-field input[type="text"] {
